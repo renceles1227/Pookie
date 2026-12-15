@@ -196,7 +196,7 @@ export function KeepsakePairSection({
                   className="mx-auto h-24 w-24 rounded-xl border-2 border-[#EDC8D4] object-cover"
                 />
                 <p className="mt-5 font-[var(--font-display)] text-2xl font-medium text-[#3D2B24]">
-                  For {coupleNames}
+                  For my pookie
                 </p>
                 <p className="mt-2 text-sm text-[#765D52]">
                   Sealed with butter-yellow sunshine and soft pink blush.
