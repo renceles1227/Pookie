@@ -8,6 +8,7 @@ import { TimeTogetherStrip } from './components/TimeTogetherStrip.tsx';
 import { KeepsakePairSection } from './components/KeepsakePairSection.tsx';
 import { EditorDrawer } from './components/EditorDrawer.tsx';
 import { UsagiQrSection } from './components/UsagiQrSection.tsx';
+import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer.tsx';
 import {
   UsagiCheeringFace,
   UsagiPuddingIcon,
@@ -66,7 +67,7 @@ export default function App() {
   };
 
   const scrollToLetter = () => {
-    const el = document.getElementById('love-letter');
+    const el = document.getElementById('our-keepsake');
     el?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -139,13 +140,13 @@ export default function App() {
               Time Together
             </a>
             <a
-              href="#our-photo"
+              href="#our-keepsake"
               className="transition-colors duration-150 hover:text-[#3D2B24] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               Our Photo
             </a>
             <a
-              href="#love-letter"
+              href="#our-keepsake"
               className="transition-colors duration-150 hover:text-[#3D2B24] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
               Love Letter
@@ -365,6 +366,12 @@ export default function App() {
           onSaved={(updated) => setKeepsake(updated)}
         />
       )}
+
+      <BackgroundMusicPlayer
+        src={keepsake.bgmUrl}
+        title={keepsake.bgmTitle}
+        defaultVolume={keepsake.bgmVolume}
+      />
     </div>
   );
 }

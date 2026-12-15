@@ -68,7 +68,10 @@ export function KeepsakePairSection({
           <p className="text-sm font-medium text-[#765D52]">
             Our Keepsake <span aria-hidden="true">·</span> {coupleNames}
           </p>
-          <h2 className="mt-2 font-[var(--font-display)] text-3xl font-semibold tracking-tight text-[#3D2B24] text-balance sm:text-4xl">
+          <h2
+            id="our-keepsake"
+            className="mt-2 scroll-mt-8 font-[var(--font-display)] text-3xl font-semibold tracking-tight text-[#3D2B24] text-balance sm:text-4xl"
+          >
             A snapshot of us, paired with a letter for you.
           </h2>
         </div>

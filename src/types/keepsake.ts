@@ -18,4 +18,7 @@ export interface KeepsakeData {
   letterClosing: string;
   letterSignature: string;
   littleNotes: LittleNote[];
+  bgmUrl?: string;
+  bgmTitle?: string;
+  bgmVolume?: number;
 }

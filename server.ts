@@ -156,6 +156,12 @@ async function startServer() {
         letterClosing: sanitizeText(body.letterClosing, current.letterClosing, 80),
         letterSignature: sanitizeText(body.letterSignature, current.letterSignature, 80),
         littleNotes: sanitizeNotes(body.littleNotes, current.littleNotes),
+        bgmUrl: sanitizeText(body.bgmUrl, current.bgmUrl ?? '', 500) || current.bgmUrl,
+        bgmTitle: sanitizeText(body.bgmTitle, current.bgmTitle ?? 'Hitorigotsu', 80) || current.bgmTitle,
+        bgmVolume:
+          typeof body.bgmVolume === 'number' && Number.isFinite(body.bgmVolume)
+            ? Math.min(1, Math.max(0, body.bgmVolume))
+            : current.bgmVolume ?? 0.35,
       };
 
       fs.writeFileSync(DATA_PATH, `${JSON.stringify(updated, null, 2)}\n`, 'utf-8');
