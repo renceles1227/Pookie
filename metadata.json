@@ -1,0 +1,6 @@
+{
+  "name": "Usagi & Us — Our Love Keepsake",
+  "description": "A cozy Chiikawa Usagi-themed love letter, time-together counter, and memory page since July 13, 2026.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

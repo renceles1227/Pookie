@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-cream-canvas: #FFFDF7;
+  --color-buttermilk: #FFF8E1;
+  --color-butter-soft: #FEF0B8;
+  --color-usagi-yellow: #F5C242;
+  --color-usagi-gold: #D99B16;
+  --color-blush-soft: #FDE2EA;
+  --color-blush-cheek: #EC7094;
+  --color-cocoa-ink: #3D2B24;
+  --color-cocoa-muted: #765D52;
+  --color-cocoa-border: #E8D9BC;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FFFDF7;
+    color: #3D2B24;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    margin: 0;
+    background-color: #FFFDF7;
+    color: #3D2B24;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+.washi-tape {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(245, 194, 66, 0.35),
+    rgba(245, 194, 66, 0.35) 8px,
+    rgba(255, 248, 225, 0.75) 8px,
+    rgba(255, 248, 225, 0.75) 16px
+  );
+}
+
+.stationery-lines {
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(232, 217, 188, 0.45) 32px);
+  background-size: 100% 32px;
+}
