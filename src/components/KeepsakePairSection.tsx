@@ -214,7 +214,9 @@ export function KeepsakePairSection({
               <article>
                 <div className="flex items-start justify-between gap-6 border-b border-[#EDC8D4] pb-5">
                   <div>
-                    <p className="text-xs font-medium text-[#765D52]">Love Letter</p>
+                    <p className="text-xs font-medium text-[#765D52]">
+                      Love Letter <span aria-hidden="true">·</span> Wednesday, December 16, 2026 (Sydney, AEDT)
+                    </p>
                     <p className="mt-1 font-[var(--font-display)] text-2xl font-medium italic text-[#3D2B24]">
                       {letterGreeting}
                     </p>

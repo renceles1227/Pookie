@@ -119,7 +119,7 @@ export default function App() {
 
   return (
     <div id="top" className="min-h-screen bg-[#FFFDF7] text-[#3D2B24]">
-      <header className="sticky top-0 z-30 border-b border-[#E8D9BC] bg-[#FFFDF7]/95 backdrop-blur-xs">
+      <header className="sticky top-0 z-30 border-b border-[#EDC8D4] bg-gradient-to-r from-[#FFF5D6]/95 via-[#FDEBF0]/95 to-[#FFF5D6]/95 shadow-xs backdrop-blur-xs">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-8 px-4 py-3.5 sm:px-6">
           <a
             href="#top"
@@ -130,7 +130,7 @@ export default function App() {
 
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-6 text-sm font-medium text-[#765D52]"
+            className="hidden md:flex items-center gap-6 text-sm font-medium text-[#5C4338]"
           >
             <a
               href="#our-time"
