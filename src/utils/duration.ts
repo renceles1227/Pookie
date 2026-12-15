@@ -32,7 +32,7 @@ export function isEditableEnvironment(): boolean {
 
 export function resolveAssetUrl(url: string): string {
   if (!url) return '';
-  if (url.startsWith('/src/assets/')) {
+  if (url.startsWith('/src/assets/') || url.startsWith('/assets/')) {
     return `.${url}`;
   }
   return url;

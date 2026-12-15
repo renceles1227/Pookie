@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Heart, ImagePlus, Pencil } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Heart, ImagePlus, Pencil } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import initialKeepsake from './data/keepsake.json';
 import type { KeepsakeData } from './types/keepsake.ts';
@@ -26,6 +26,10 @@ export default function App() {
   const [keepsake, setKeepsake] = useState<KeepsakeData>(initialKeepsake as KeepsakeData);
   const [editorOpen, setEditorOpen] = useState(false);
   const [heroImageError, setHeroImageError] = useState(false);
+  const [heroUploading, setHeroUploading] = useState(false);
+  const [heroUploadSaved, setHeroUploadSaved] = useState(false);
+  const [heroUploadError, setHeroUploadError] = useState<string | null>(null);
+  const heroFileInputRef = useRef<HTMLInputElement | null>(null);
   const [cheerCount, setCheerCount] = useState(0);
   const [cheerBurst, setCheerBurst] = useState<{ id: number; phrase: string } | null>(null);
 
@@ -63,6 +67,47 @@ export default function App() {
   const scrollToLetter = () => {
     const el = document.getElementById('love-letter');
     el?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleDirectHeroFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    e.target.value = '';
+    if (file.size > 8 * 1024 * 1024) {
+      setHeroUploadError('Image must be smaller than 8 MB.');
+      return;
+    }
+
+    setHeroUploadError(null);
+    setHeroUploadSaved(false);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      if (typeof reader.result !== 'string') return;
+      const dataUrl = reader.result;
+      setHeroUploading(true);
+      try {
+        const res = await fetch('/api/keepsake', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            ...keepsake,
+            heroImageDataUrl: dataUrl,
+          }),
+        });
+        const result = await res.json();
+        if (!res.ok) {
+          throw new Error(result.error || 'Could not save picture.');
+        }
+        setKeepsake(result as KeepsakeData);
+        setHeroUploadSaved(true);
+        window.setTimeout(() => setHeroUploadSaved(false), 2500);
+      } catch (err) {
+        setHeroUploadError(err instanceof Error ? err.message : 'Could not save picture.');
+      } finally {
+        setHeroUploading(false);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const formattedSinceDate = parseLocalDate(keepsake.startDate).toLocaleDateString('en-US', {
@@ -187,10 +232,10 @@ export default function App() {
                 {!heroImageError ? (
                   <img
                     src={resolveAssetUrl(keepsake.heroImageUrl)}
-                    alt="Usagi hero keepsake illustration"
+                    alt="Chiikawa Usagi holding a pink rose"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImageError(true)}
-                    className="aspect-[4/3] w-full rounded-xl object-cover lg:h-full"
+                    className="aspect-[4/3] w-full rounded-xl bg-white object-contain lg:h-full"
                   />
                 ) : (
                   <div className="flex aspect-[4/3] w-full flex-col items-center justify-center rounded-xl bg-[#FEF0B8]/50 p-8 text-center lg:h-full">
@@ -201,14 +246,39 @@ export default function App() {
                   </div>
                 )}
                 {editable && (
-                  <button
-                    type="button"
-                    onClick={() => setEditorOpen(true)}
-                    className="absolute right-6 bottom-6 inline-flex items-center gap-1.5 rounded-xl border border-[#E8D9BC] bg-[#FFFDF7]/95 px-3.5 py-2 text-xs font-semibold text-[#3D2B24] shadow-xs transition-colors hover:bg-[#FEF0B8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B16] whitespace-nowrap"
-                  >
-                    <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Change Picture</span>
-                  </button>
+                  <>
+                    <input
+                      ref={heroFileInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      onChange={handleDirectHeroFileChange}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={heroUploading}
+                      onClick={() => heroFileInputRef.current?.click()}
+                      className="absolute right-6 bottom-6 inline-flex items-center gap-1.5 rounded-xl border border-[#E8D9BC] bg-[#FFFDF7]/95 px-3.5 py-2 text-xs font-semibold text-[#3D2B24] shadow-xs transition-colors hover:bg-[#FEF0B8] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B16] whitespace-nowrap"
+                    >
+                      {heroUploadSaved ? (
+                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      ) : (
+                        <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      <span>
+                        {heroUploading
+                          ? 'Saving...'
+                          : heroUploadSaved
+                            ? 'Saved!'
+                            : 'Change Picture'}
+                      </span>
+                    </button>
+                    {heroUploadError && (
+                      <p className="mt-2 px-1 text-xs font-medium text-[#C24163]">
+                        {heroUploadError}
+                      </p>
+                    )}
+                  </>
                 )}
               </div>
             </div>
@@ -240,15 +310,24 @@ export default function App() {
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {keepsake.littleNotes.map((note, idx) => {
-              const Icon =
-                idx === 0 ? UsagiPuddingIcon : idx === 1 ? UsagiStarIcon : UsagiCheeringFace;
               return (
                 <div
                   key={idx}
                   className="flex flex-col justify-between rounded-2xl border border-[#E8D9BC] bg-[#FFF8E1] p-6"
                 >
                   <div>
-                    <Icon className="h-10 w-10" />
+                    {idx === 0 ? (
+                      <UsagiPuddingIcon className="h-10 w-10" />
+                    ) : idx === 1 ? (
+                      <UsagiStarIcon className="h-10 w-10" />
+                    ) : (
+                      <img
+                        src={resolveAssetUrl('/assets/aistudio/usagi__1__78611912.png')}
+                        alt="Chiikawa Usagi"
+                        referrerPolicy="no-referrer"
+                        className="h-11 w-11 object-contain"
+                      />
+                    )}
                     <h3 className="mt-4 font-[var(--font-display)] text-lg font-semibold text-[#3D2B24]">
                       {note.title}
                     </h3>

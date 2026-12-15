@@ -53,6 +53,7 @@ export function KeepsakePairSection({
   }, [lightboxOpen]);
 
   const paragraphs = letterBody
+    .replace(/<br\s*\/?>\s*/gi, '\n')
     .split(/\n{2,}/)
     .map((p) => p.trim())
     .filter(Boolean);

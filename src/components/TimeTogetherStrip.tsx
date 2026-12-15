@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { calculateTogetherDuration } from '../utils/duration.ts';
-import { UsagiCheeringFace, UsagiStarIcon } from './UsagiMotifs.tsx';
+import { calculateTogetherDuration, resolveAssetUrl } from '../utils/duration.ts';
+import { UsagiStarIcon } from './UsagiMotifs.tsx';
 
 interface TimeTogetherStripProps {
   startDate: string;
@@ -55,7 +55,12 @@ export function TimeTogetherStrip({ startDate }: TimeTogetherStripProps) {
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <UsagiCheeringFace className="h-11 w-11 shrink-0" />
+          <img
+            src={resolveAssetUrl('/assets/aistudio/usagi__1__78611912.png')}
+            alt="Chiikawa Usagi"
+            referrerPolicy="no-referrer"
+            className="h-12 w-12 shrink-0 object-contain"
+          />
           <div>
             <h2 className="font-[var(--font-display)] text-xl font-semibold tracking-tight text-[#3D2B24] sm:text-2xl">
               {duration.isFuture ? 'Counting down to our beginning' : "How long we've been together"}
