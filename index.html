@@ -25,22 +25,30 @@
     <div id="root"></div>
   
     <script type="module" src="/src/main.tsx"></script>
-    <script>
-      window.addEventListener('load', function () {
-        var devScript = document.querySelector('script[src="/src/main.tsx"]');
-        var root = document.getElementById('root');
-        if (!devScript || !root || root.childElementCount > 0) return;
-        fetch('./docs/index.html')
-          .then(function (res) {
-            return res.ok ? res.text() : '';
-          })
-          .then(function (html) {
-            if (html && html.indexOf('/src/main.tsx') === -1) {
-              window.location.replace('./docs/');
-            }
-          })
-          .catch(function () {});
-      });
+    <script data-root-fallback>
+      (function () {
+        var devScript = document.querySelector('script[src$="main.tsx"]');
+        if (!devScript) return;
+        var attempted = false;
+        function tryDocsFallback() {
+          if (attempted) return;
+          var root = document.getElementById('root');
+          if (!root || root.childElementCount > 0) return;
+          attempted = true;
+          fetch('./docs/index.html')
+            .then(function (res) {
+              return res.ok ? res.text() : '';
+            })
+            .then(function (html) {
+              if (html && html.indexOf('./assets/') !== -1) {
+                window.location.replace('./docs/');
+              }
+            })
+            .catch(function () {});
+        }
+        devScript.addEventListener('error', tryDocsFallback);
+        window.addEventListener('load', tryDocsFallback);
+      })();
     </script>
   </body>
 </html>
