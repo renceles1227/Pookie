@@ -7,6 +7,7 @@ import { isEditableEnvironment, parseLocalDate, resolveAssetUrl } from './utils/
 import { TimeTogetherStrip } from './components/TimeTogetherStrip.tsx';
 import { KeepsakePairSection } from './components/KeepsakePairSection.tsx';
 import { EditorDrawer } from './components/EditorDrawer.tsx';
+import { UsagiQrSection } from './components/UsagiQrSection.tsx';
 import {
   UsagiCheeringFace,
   UsagiPuddingIcon,
@@ -302,8 +303,7 @@ export default function App() {
 
         <section id="sweet-notes" className="py-16 sm:py-20 border-t border-[#E8D9BC]">
           <div className="mb-8">
-            <p className="text-sm font-medium text-[#765D52]">Little Things I Adore</p>
-            <h2 className="mt-2 font-[var(--font-display)] text-3xl font-semibold tracking-tight text-[#3D2B24] text-balance sm:text-4xl">
+            <h2 className="font-[var(--font-display)] text-3xl font-semibold tracking-tight text-[#3D2B24] text-balance sm:text-4xl">
               Three sweet notes to keep close.
             </h2>
           </div>
@@ -338,6 +338,8 @@ export default function App() {
             })}
           </div>
         </section>
+
+        <UsagiQrSection />
       </main>
 
       <footer className="border-t border-[#E8D9BC] bg-[#FFF8E1]/60 py-8">

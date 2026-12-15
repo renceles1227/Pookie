@@ -35,7 +35,7 @@ export function KeepsakePairSection({
 }: KeepsakePairSectionProps) {
   const [imageError, setImageError] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const [folded, setFolded] = useState(false);
+  const [folded, setFolded] = useState(true);
 
   useEffect(() => {
     setImageError(false);
@@ -105,7 +105,7 @@ export function KeepsakePairSection({
                 <button
                   type="button"
                   onClick={() => setLightboxOpen(true)}
-                  className="group relative block w-full overflow-hidden rounded-lg border border-[#E8D9BC] bg-[#FFF8E1] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B16]"
+                  className="group relative block w-full overflow-hidden rounded-lg border border-[#E8D9BC] bg-[#FFF8E1] text-left transition-transform duration-200 ease-out hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B16]"
                   aria-label="Open enlarged view of our photo"
                 >
                   <img
@@ -113,7 +113,7 @@ export function KeepsakePairSection({
                     alt={`${coupleNames} together`}
                     referrerPolicy="no-referrer"
                     onError={() => setImageError(true)}
-                    className="aspect-[4/4] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                    className="aspect-[4/4] w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                   />
                   <span className="absolute right-3 bottom-3 inline-flex items-center gap-1.5 rounded-lg border border-[#EDC8D4] bg-[#FFFDF7]/95 px-3 py-1.5 text-xs font-medium text-[#3D2B24] shadow-xs transition-opacity duration-200 group-hover:opacity-100 sm:opacity-90">
                     <Expand className="h-3.5 w-3.5" aria-hidden="true" />
@@ -285,7 +285,7 @@ export function KeepsakePairSection({
           onClick={() => setLightboxOpen(false)}
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-3xl rounded-2xl border-2 border-[#EDC8D4] bg-[#FFFDF7] p-4 shadow-xl"
+            className="relative max-h-[92vh] w-full max-w-3xl rounded-2xl border-2 border-[#EDC8D4] bg-[#FFFDF7] p-4 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between gap-4">
@@ -307,7 +307,7 @@ export function KeepsakePairSection({
               src={resolveAssetUrl(photoUrl)}
               alt={`${coupleNames} together`}
               referrerPolicy="no-referrer"
-              className="max-h-[70vh] w-full rounded-xl bg-[#FFF8E1] object-contain"
+              className="max-h-[72vh] w-full rounded-xl bg-[#FFF8E1] object-contain"
             />
             {photoCaption && (
               <p className="mt-3 text-center font-[var(--font-display)] text-base text-[#3D2B24]">
