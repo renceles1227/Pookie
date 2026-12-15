@@ -3,7 +3,7 @@ import { Heart, ImagePlus, Pencil } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import initialKeepsake from './data/keepsake.json';
 import type { KeepsakeData } from './types/keepsake.ts';
-import { isEditableEnvironment, parseLocalDate } from './utils/duration.ts';
+import { isEditableEnvironment, parseLocalDate, resolveAssetUrl } from './utils/duration.ts';
 import { TimeTogetherStrip } from './components/TimeTogetherStrip.tsx';
 import { KeepsakePairSection } from './components/KeepsakePairSection.tsx';
 import { EditorDrawer } from './components/EditorDrawer.tsx';
@@ -186,7 +186,7 @@ export default function App() {
               <div className="relative h-full overflow-hidden rounded-2xl border border-[#E8D9BC] bg-[#FFF8E1] p-3 sm:p-4">
                 {!heroImageError ? (
                   <img
-                    src={keepsake.heroImageUrl}
+                    src={resolveAssetUrl(keepsake.heroImageUrl)}
                     alt="Usagi hero keepsake illustration"
                     referrerPolicy="no-referrer"
                     onError={() => setHeroImageError(true)}

@@ -30,6 +30,14 @@ export function isEditableEnvironment(): boolean {
   return true;
 }
 
+export function resolveAssetUrl(url: string): string {
+  if (!url) return '';
+  if (url.startsWith('/src/assets/')) {
+    return `.${url}`;
+  }
+  return url;
+}
+
 export function parseLocalDate(dateStr: string): Date {
   const effectiveStr = dateStr || DEFAULT_START_DATE;
   const parts = effectiveStr.split('-').map((n) => Number.parseInt(n, 10));

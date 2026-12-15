@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, ImagePlus, RotateCcw, Save, X } from 'lucide-react';
 import type { KeepsakeData } from '../types/keepsake.ts';
+import { resolveAssetUrl } from '../utils/duration.ts';
 
 interface EditorDrawerProps {
   isOpen: boolean;
@@ -229,7 +230,7 @@ export function EditorDrawer({ isOpen, data, onClose, onSaved }: EditorDrawerPro
 
             {draft.heroImageUrl && (
               <img
-                src={draft.heroImageUrl}
+                src={resolveAssetUrl(draft.heroImageUrl)}
                 alt="Selected hero preview"
                 referrerPolicy="no-referrer"
                 className="aspect-[4/3] w-full max-w-xs rounded-xl border border-[#E8D9BC] object-cover"
@@ -272,7 +273,7 @@ export function EditorDrawer({ isOpen, data, onClose, onSaved }: EditorDrawerPro
 
             {draft.photoUrl && (
               <img
-                src={draft.photoUrl}
+                src={resolveAssetUrl(draft.photoUrl)}
                 alt="Selected couple preview"
                 referrerPolicy="no-referrer"
                 className="aspect-[4/3] w-full max-w-xs rounded-xl border border-[#E8D9BC] object-cover"

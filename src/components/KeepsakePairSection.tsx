@@ -6,6 +6,7 @@ import {
   UsagiPuddingIcon,
   UsagiStarIcon,
 } from './UsagiMotifs.tsx';
+import { resolveAssetUrl } from '../utils/duration.ts';
 
 interface KeepsakePairSectionProps {
   photoUrl: string;
@@ -107,7 +108,7 @@ export function KeepsakePairSection({
                   aria-label="Open enlarged view of our photo"
                 >
                   <img
-                    src={photoUrl}
+                    src={resolveAssetUrl(photoUrl)}
                     alt={`${coupleNames} together`}
                     referrerPolicy="no-referrer"
                     onError={() => setImageError(true)}
@@ -188,7 +189,7 @@ export function KeepsakePairSection({
             {folded ? (
               <div className="py-10 text-center">
                 <img
-                  src="/src/assets/images/usagi_wax_seal_1797327740999.jpg"
+                  src={resolveAssetUrl('/src/assets/images/usagi_wax_seal_1797327740999.jpg')}
                   alt="Usagi postage stamp seal"
                   referrerPolicy="no-referrer"
                   className="mx-auto h-24 w-24 rounded-xl border-2 border-[#EDC8D4] object-cover"
@@ -228,7 +229,7 @@ export function KeepsakePairSection({
                       <span>Fold</span>
                     </button>
                     <img
-                      src="/src/assets/images/usagi_wax_seal_1797327740999.jpg"
+                      src={resolveAssetUrl('/src/assets/images/usagi_wax_seal_1797327740999.jpg')}
                       alt="Usagi postage stamp"
                       referrerPolicy="no-referrer"
                       className="h-16 w-16 rotate-2 rounded-lg border-2 border-[#EDC8D4] object-cover sm:h-20 sm:w-20"
@@ -302,7 +303,7 @@ export function KeepsakePairSection({
               </button>
             </div>
             <img
-              src={photoUrl}
+              src={resolveAssetUrl(photoUrl)}
               alt={`${coupleNames} together`}
               referrerPolicy="no-referrer"
               className="max-h-[70vh] w-full rounded-xl bg-[#FFF8E1] object-contain"
