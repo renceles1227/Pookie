@@ -178,10 +178,27 @@ async function startServer() {
       res.sendFile(path.join(distDir, 'index.html'));
     });
   } else {
+    process.env.DISABLE_HMR = process.env.DISABLE_HMR || 'true';
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: { middlewareMode: true },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: 'spa',
+    });
+    app.get('/@vite/client', async (req: Request, res: Response, next) => {
+      try {
+        const result = await vite.transformRequest(req.originalUrl);
+        if (!result) {
+          next();
+          return;
+        }
+        const patchedCode = result.code.replace(
+          'transport.connect(createHMRHandler(handleMessage));',
+          '/* HMR disabled: WebSocket transport skipped */',
+        );
+        res.status(200).setHeader('Content-Type', 'application/javascript; charset=utf-8').send(patchedCode);
+      } catch {
+        next();
+      }
     });
     app.use(vite.middlewares);
   }

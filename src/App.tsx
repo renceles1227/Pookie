@@ -22,6 +22,12 @@ import {
  */
 
 const CHEER_PHRASES = ['Yaha!', 'Una!', 'For you!', 'Forever!'];
+const USAGI_POKE_QUOTES = ['Yaha! ♡', 'Una una!', 'For pookie!', 'Mwah! ♡', 'I love u!'];
+
+interface HeroBurst {
+  id: number;
+  quote: string;
+}
 
 export default function App() {
   const editable = isEditableEnvironment();
@@ -34,6 +40,8 @@ export default function App() {
   const heroFileInputRef = useRef<HTMLInputElement | null>(null);
   const [cheerCount, setCheerCount] = useState(0);
   const [cheerBurst, setCheerBurst] = useState<{ id: number; phrase: string } | null>(null);
+  const [heroBursts, setHeroBursts] = useState<HeroBurst[]>([]);
+  const heroBurstIdRef = useRef(0);
 
   useEffect(() => {
     if (!editable) return;
@@ -64,6 +72,16 @@ export default function App() {
       id: next,
       phrase: CHEER_PHRASES[(next - 1) % CHEER_PHRASES.length],
     });
+  };
+
+  const handleHeroUsagiPoke = () => {
+    const id = heroBurstIdRef.current + 1;
+    heroBurstIdRef.current = id;
+    const quote = USAGI_POKE_QUOTES[(id - 1) % USAGI_POKE_QUOTES.length];
+    setHeroBursts((prev) => [...prev.slice(-3), { id, quote }]);
+    window.setTimeout(() => {
+      setHeroBursts((prev) => prev.filter((item) => item.id !== id));
+    }, 1400);
   };
 
   const scrollToLetter = () => {
@@ -232,13 +250,89 @@ export default function App() {
             <div className="lg:col-span-6">
               <div className="relative h-full overflow-hidden rounded-2xl border border-[#E8D9BC] bg-[#FFF8E1] p-3 sm:p-4">
                 {!heroImageError ? (
-                  <img
-                    src={resolveAssetUrl(keepsake.heroImageUrl)}
-                    alt="Chiikawa Usagi holding a pink rose"
-                    referrerPolicy="no-referrer"
-                    onError={() => setHeroImageError(true)}
-                    className="aspect-[4/3] w-full rounded-xl bg-white object-contain lg:h-full"
-                  />
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={handleHeroUsagiPoke}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleHeroUsagiPoke();
+                      }
+                    }}
+                    aria-label="Tap Chiikawa Usagi for a cute cheer"
+                    className="group relative flex aspect-[4/3] w-full cursor-pointer select-none items-center justify-center overflow-hidden rounded-xl bg-white lg:h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B16]"
+                  >
+                    {/* Subtle twinkling stars & floating blush hearts */}
+                    <motion.div
+                      aria-hidden="true"
+                      animate={{ y: [0, -5, 0], rotate: [-8, 8, -8], scale: [1, 1.12, 1] }}
+                      transition={{ duration: 3.6, repeat: Infinity, ease: 'easeInOut' }}
+                      className="pointer-events-none absolute top-4 left-4 z-10"
+                    >
+                      <UsagiStarIcon className="h-7 w-7 opacity-85" />
+                    </motion.div>
+
+                    <motion.div
+                      aria-hidden="true"
+                      animate={{ y: [0, 5, 0], rotate: [8, -8, 8], scale: [1, 1.14, 1] }}
+                      transition={{ duration: 4.1, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+                      className="pointer-events-none absolute top-5 right-5 z-10"
+                    >
+                      <Heart className="h-5 w-5 fill-[#F8B4C4] text-[#4A3428]/70" />
+                    </motion.div>
+
+                    <motion.div
+                      aria-hidden="true"
+                      animate={{ y: [0, -4, 0], scale: [0.95, 1.1, 0.95] }}
+                      transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', delay: 0.9 }}
+                      className="pointer-events-none absolute bottom-5 left-5 z-10"
+                    >
+                      <Heart className="h-4 w-4 fill-[#F5C242]/80 text-[#4A3428]/65" />
+                    </motion.div>
+
+                    {/* Gentle floating & interactive Usagi */}
+                    <motion.img
+                      src={resolveAssetUrl(keepsake.heroImageUrl)}
+                      alt="Chiikawa Usagi holding a pink rose"
+                      referrerPolicy="no-referrer"
+                      onError={() => setHeroImageError(true)}
+                      animate={{ y: [0, -7, 0], rotate: [-0.8, 0.8, -0.8] }}
+                      transition={{ duration: 4.4, repeat: Infinity, ease: 'easeInOut' }}
+                      whileHover={{ scale: 1.05, rotate: -2 }}
+                      whileTap={{ scale: 0.93, rotate: 2 }}
+                      className="h-full w-full object-contain p-2 transition-shadow"
+                    />
+
+                    {/* Tap burst particles & speech bubble */}
+                    <AnimatePresence>
+                      {heroBursts.map((burst) => (
+                        <motion.div
+                          key={burst.id}
+                          aria-hidden="true"
+                          initial={{ opacity: 0, y: 12, scale: 0.7 }}
+                          animate={{ opacity: [0, 1, 1, 0], y: -56, scale: [0.7, 1.06, 1] }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 1.25, ease: 'easeOut' }}
+                          className="pointer-events-none absolute inset-x-0 top-10 z-20 flex flex-col items-center gap-1"
+                        >
+                          <div className="flex items-center gap-2">
+                            <Heart className="h-4 w-4 fill-[#EC7094] text-[#4A3428]" />
+                            <span className="rounded-xl border border-[#EDC8D4] bg-[#FDEBF0] px-3 py-1 font-[var(--font-display)] text-sm font-semibold text-[#3D2B24] shadow-xs">
+                              {burst.quote}
+                            </span>
+                            <Heart className="h-4 w-4 fill-[#F5C242] text-[#4A3428]" />
+                          </div>
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+
+                    {!editable && (
+                      <span className="pointer-events-none absolute right-3 bottom-3 rounded-lg border border-[#EDC8D4]/80 bg-[#FFF8E1]/90 px-2.5 py-1 text-[11px] font-medium text-[#765D52] opacity-80 transition-opacity group-hover:opacity-100">
+                        Tap Usagi ♡
+                      </span>
+                    )}
+                  </div>
                 ) : (
                   <div className="flex aspect-[4/3] w-full flex-col items-center justify-center rounded-xl bg-[#FEF0B8]/50 p-8 text-center lg:h-full">
                     <UsagiCheeringFace className="h-28 w-28" />
@@ -259,8 +353,11 @@ export default function App() {
                     <button
                       type="button"
                       disabled={heroUploading}
-                      onClick={() => heroFileInputRef.current?.click()}
-                      className="absolute right-6 bottom-6 inline-flex items-center gap-1.5 rounded-xl border border-[#E8D9BC] bg-[#FFFDF7]/95 px-3.5 py-2 text-xs font-semibold text-[#3D2B24] shadow-xs transition-colors hover:bg-[#FEF0B8] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B16] whitespace-nowrap"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        heroFileInputRef.current?.click();
+                      }}
+                      className="absolute right-6 bottom-6 z-20 inline-flex items-center gap-1.5 rounded-xl border border-[#E8D9BC] bg-[#FFFDF7]/95 px-3.5 py-2 text-xs font-semibold text-[#3D2B24] shadow-xs transition-colors hover:bg-[#FEF0B8] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D99B16] whitespace-nowrap"
                     >
                       {heroUploadSaved ? (
                         <Check className="h-3.5 w-3.5" aria-hidden="true" />
