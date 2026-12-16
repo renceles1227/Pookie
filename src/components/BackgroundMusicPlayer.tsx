@@ -23,6 +23,7 @@ export function BackgroundMusicPlayer({
   defaultVolume = 0.35,
 }: BackgroundMusicPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const unlockedRef = useRef(false);
   const volumeRef = useRef<number>(0.35);
 
   const [volume, setVolume] = useState<number>(() => {
@@ -44,16 +45,13 @@ export function BackgroundMusicPlayer({
   const lastNonZeroVolumeRef = useRef<number>(
     volume > 0 ? volume : clampVolume(defaultVolume) || 0.35,
   );
-  const [waitingForGesture, setWaitingForGesture] = useState(false);
   const resolvedSrc = resolveAssetUrl(src || FALLBACK_BGM_PATH);
 
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
     audio.volume = volume;
-    if (!waitingForGesture) {
-      audio.muted = volume === 0;
-    }
+    audio.muted = volume === 0;
     if (volume > 0) {
       lastNonZeroVolumeRef.current = volume;
     }
@@ -62,23 +60,28 @@ export function BackgroundMusicPlayer({
     } catch {
       // Ignore storage write errors
     }
-  }, [volume, waitingForGesture]);
+  }, [volume]);
 
-  const attemptUnmutedPlay = useCallback(async (): Promise<boolean> => {
+  const playNow = useCallback((): Promise<boolean> => {
     const audio = audioRef.current;
-    if (!audio) return false;
+    if (!audio) return Promise.resolve(false);
 
     const targetVolume = volumeRef.current;
     audio.volume = targetVolume;
     audio.muted = targetVolume === 0;
 
-    try {
-      await audio.play();
-      setWaitingForGesture(false);
-      return true;
-    } catch {
-      return false;
+    if (!audio.paused) {
+      unlockedRef.current = true;
+      return Promise.resolve(true);
     }
+
+    return audio
+      .play()
+      .then(() => {
+        unlockedRef.current = true;
+        return true;
+      })
+      .catch(() => false);
   }, []);
 
   useEffect(() => {
@@ -86,7 +89,7 @@ export function BackgroundMusicPlayer({
     if (!audio) return;
 
     let cancelled = false;
-    const gestureEvents: Array<keyof WindowEventMap> = [
+    const gestureEvents: Array<keyof DocumentEventMap> = [
       'pointerdown',
       'mousedown',
       'touchstart',
@@ -97,75 +100,57 @@ export function BackgroundMusicPlayer({
 
     const cleanupListeners = () => {
       for (const evt of gestureEvents) {
-        window.removeEventListener(evt, handleFirstInteraction, true);
-      }
-    };
-
-    const startPlayback = async () => {
-      if (cancelled) return;
-      const started = await attemptUnmutedPlay();
-      if (cancelled) return;
-
-      if (started) {
-        cleanupListeners();
-        return;
-      }
-
-      setWaitingForGesture(true);
-      try {
-        audio.muted = true;
-        await audio.play();
-      } catch {
-        // Wait for first interaction to unlock audio
+        document.removeEventListener(evt, handleFirstInteraction, true);
       }
     };
 
     function handleFirstInteraction() {
-      void attemptUnmutedPlay().then((started) => {
+      if (cancelled || unlockedRef.current) {
+        cleanupListeners();
+        return;
+      }
+      void playNow().then((started) => {
         if (started && !cancelled) {
           cleanupListeners();
         }
       });
     }
 
-    const handleCanPlay = () => {
-      if (audio.paused) {
-        void startPlayback();
+    // Attempt immediate autoplay on mount for browsers that permit it
+    void playNow().then((started) => {
+      if (started && !cancelled) {
+        cleanupListeners();
       }
-    };
+    });
 
-    void startPlayback();
-    audio.addEventListener('canplay', handleCanPlay);
     for (const evt of gestureEvents) {
-      window.addEventListener(evt, handleFirstInteraction, { capture: true, passive: true });
+      document.addEventListener(evt, handleFirstInteraction, { capture: true, passive: true });
     }
 
     return () => {
       cancelled = true;
-      audio.removeEventListener('canplay', handleCanPlay);
       cleanupListeners();
     };
-  }, [resolvedSrc, attemptUnmutedPlay]);
+  }, [resolvedSrc, playNow]);
 
   const toggleMute = () => {
-    if (waitingForGesture) {
-      void attemptUnmutedPlay();
-      return;
-    }
     if (volume > 0) {
       lastNonZeroVolumeRef.current = volume;
       setVolume(0);
     } else {
-      setVolume(lastNonZeroVolumeRef.current || 0.35);
+      const next = lastNonZeroVolumeRef.current || 0.35;
+      volumeRef.current = next;
+      setVolume(next);
+      void playNow();
     }
   };
 
   const handleVolumeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const next = clampVolume(Number(e.target.value) / 100);
-    setVolume(next);
     volumeRef.current = next;
-    if (waitingForGesture && next > 0) {
-      void attemptUnmutedPlay();
+    setVolume(next);
+    if (next > 0) {
+      void playNow();
     }
   };
 
@@ -176,7 +161,6 @@ export function BackgroundMusicPlayer({
       <audio
         ref={audioRef}
         src={resolvedSrc}
-        autoPlay
         loop
         preload="auto"
         playsInline
