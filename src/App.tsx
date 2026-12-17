@@ -8,6 +8,7 @@ import { TimeTogetherStrip } from './components/TimeTogetherStrip.tsx';
 import { KeepsakePairSection } from './components/KeepsakePairSection.tsx';
 import { EditorDrawer } from './components/EditorDrawer.tsx';
 import { UsagiQrSection } from './components/UsagiQrSection.tsx';
+import { AddressQrSection } from './components/AddressQrSection.tsx';
 import { BackgroundMusicPlayer } from './components/BackgroundMusicPlayer.tsx';
 import {
   UsagiCheeringFace,
@@ -436,6 +437,8 @@ export default function App() {
             })}
           </div>
         </section>
+
+        <AddressQrSection />
 
         <UsagiQrSection />
       </main>

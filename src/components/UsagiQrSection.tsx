@@ -187,6 +187,10 @@ export function UsagiQrSection() {
             A little Usagi QR code.
           </h2>
 
+          <p className="mt-3 text-sm leading-relaxed text-[#5C4338] sm:text-base">
+            Copy this link so you can come back here anytime.
+          </p>
+
           <p className="mt-3 font-[var(--font-mono)] text-xs text-[#765D52] break-all">
             {TARGET_URL}
           </p>
